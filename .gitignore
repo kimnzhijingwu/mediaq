@@ -1,0 +1,4 @@
+.codebuddy/
+.venv/
+*.xml
+*.iml
