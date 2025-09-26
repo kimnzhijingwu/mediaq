@@ -1,3 +1,38 @@
+# Core Django
 django>=5.2
 django-debug-toolbar>=4.4
+
+# Code Quality & Formatting
+black
+flake8
+isort
+autopep8
+pylint
+
+# Testing
+pytest
+pytest-django
+pytest-cov
+coverage
+
+# Security
+bandit
+safety
+
+# Development Tools
+pre-commit
+ipython
+jupyter
+notebook
+
+# Type Checking
+django-stubs[compatible-mypy]
+mypy
+types-requests
+types-PyYAML
+
+# Database
+psycopg2-binary
+
+# Rich output
 rich>=14.1

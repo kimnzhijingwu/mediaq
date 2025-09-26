@@ -82,10 +82,10 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": "mediaq",  # 数据库名
-        "USER": "wuchong",  # 数据库用户名
-        "PASSWORD": "",  # 数据库密码
-        "HOST": "localhost",  # 数据库主机，本地用 localhost 或 127.0.0.1
-        "PORT": "5432",  # PostgreSQL 默认端口是 5432
+        "USER": "root",  # 数据库用户名
+        "PASSWORD": "123456",  # 数据库密码
+        "HOST": "127.0.0.1",  # 数据库主机，本地用 localhost 或 127.0.0.1
+        "PORT": "15432",  # PostgreSQL 默认端口是 5432
     }
 }
 
