@@ -1,7 +1,7 @@
 import enum
 
 
-class EnumCategory(enum.Enum):
+class EnumModuleCategory(enum.Enum):
     Health = "Health"
     JobRole = "JobRole"
 
@@ -9,3 +9,8 @@ class EnumCategory(enum.Enum):
 class EnumModuleType(enum.Enum):
     Standard = "Standard"
     Custom = "Custom"
+
+
+class EnumModuleStatus(enum.Enum):
+    Approved = "Approved"
+    Pending = "Pending"

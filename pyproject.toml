@@ -25,7 +25,7 @@ known_django = "django"
 sections = ["FUTURE", "STDLIB", "DJANGO", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 
 [tool.pylint.messages_control]
-disable = "C0330, C0326"
+disable = "missing-type-arg"
 
 [tool.pylint.format]
 max-line-length = "120"

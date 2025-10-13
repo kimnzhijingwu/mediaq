@@ -36,3 +36,10 @@ psycopg2-binary
 
 # Rich output
 rich>=14.1
+
+# Swagger/OpenAPI documentation dependencies
+drf-yasg
+djangorestframework
+Pillow # Required for drf-yasg image processing
+
+django-filter

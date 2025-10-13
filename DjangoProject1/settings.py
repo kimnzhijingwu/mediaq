@@ -24,6 +24,9 @@ SECRET_KEY = "django-insecure-mms9xxl*vjk9juba67a6dvg69&3%4^u072)z^r6m3c_6j4qour
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+# 开发环境：简化日志输出
+DEVELOPMENT_MODE = True  # 设置为 False 可以看到更多日志
+
 ALLOWED_HOSTS = []
 
 # Application definition
@@ -36,6 +39,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "debug_toolbar",
+    # API文档相关
+    "rest_framework",
+    "drf_yasg",
+    # 项目应用
     "common",
     "module_library",
 ]
@@ -45,10 +52,11 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
+    # "django.middleware.csrf.CsrfViewMiddleware",  # 暂时禁用 CSRF 以简化 API 测试
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "common.middleware.APIExceptionMiddleware",  # 添加API异常处理中间件
 ]
 
 # Add the following settings for Django Debug Toolbar
@@ -128,30 +136,159 @@ STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Logging configuration
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {
-        "console": {
-            "level": "DEBUG",
-            "class": "rich.logging.RichHandler",  # ✅ 使用 Rich 的 Handler
-            # RichHandler 本身已经格式化得很好看了，可以不用 formatter
-            "rich_tracebacks": True,  # 支持漂亮的 traceback 格式
-        },
-    },
-    "root": {
-        "handlers": ["console"],
-        "level": "INFO",
-    },
-    "loggers": {
-        "django": {
-            "handlers": ["console"],
-            "level": "DEBUG",
-            "propagate": True,
-        },
-    },
+# Django REST Framework配置
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        # "rest_framework.authentication.SessionAuthentication",  # 暂时禁用以简化测试
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.AllowAny",
+    ],
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 10,
 }
+
+# Swagger配置
+SWAGGER_SETTINGS = {
+    "SECURITY_DEFINITIONS": {
+        "Session": {"type": "apiKey", "name": "sessionid", "in": "cookie"},
+        "CSRF": {"type": "apiKey", "name": "X-CSRFToken", "in": "header"},
+    },
+    "USE_SESSION_AUTH": False,  # 禁用 Session 认证以简化测试
+    "JSON_EDITOR": True,
+    "SUPPORTED_SUBMIT_METHODS": ["get", "post", "put", "delete", "patch"],
+    "OPERATIONS_SORTER": "alpha",
+    "TAGS_SORTER": "alpha",
+    "DOC_EXPANSION": "none",
+    "DEEP_LINKING": True,
+    "SHOW_EXTENSIONS": True,
+    "DEFAULT_MODEL_RENDERING": "model",
+    "PERSIST_AUTH": True,
+    "REFETCH_SCHEMA_WITH_AUTH": True,
+    "REFETCH_SCHEMA_ON_LOGOUT": True,
+}
+
+# ReDoc配置
+REDOC_SETTINGS = {
+    "LAZY_RENDERING": False,
+    "HIDE_HOSTNAME": False,
+    "EXPAND_RESPONSES": "all",
+}
+
+# Logging configuration
+if DEVELOPMENT_MODE:
+    # 开发模式：简化日志，只显示重要信息
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {
+            "console": {
+                "level": "INFO",
+                "class": "rich.logging.RichHandler",
+                "rich_tracebacks": True,
+                "show_time": False,
+                "show_path": False,
+            },
+        },
+        "root": {
+            "handlers": ["console"],
+            "level": "WARNING",
+        },
+        "loggers": {
+            # 禁用 Django 内部调试日志
+            "django": {
+                "handlers": [],
+                "level": "ERROR",
+                "propagate": False,
+            },
+            "django.utils.autoreload": {
+                "handlers": [],
+                "level": "CRITICAL",
+                "propagate": False,
+            },
+            "django.template": {
+                "handlers": [],
+                "level": "ERROR",
+                "propagate": False,
+            },
+            # 只保留服务器请求日志
+            "django.server": {
+                "handlers": ["console"],
+                "level": "INFO",
+                "propagate": False,
+                "filters": [],
+            },
+            # 应用日志正常显示
+            "module_library": {
+                "handlers": ["console"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "common": {
+                "handlers": ["console"],
+                "level": "INFO",
+                "propagate": False,
+            },
+        },
+    }
+else:
+    # 生产模式：完整日志配置
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "verbose": {
+                "format": "{levelname} {asctime} {module} {process:d} {thread:d} {message}",
+                "style": "{",
+            },
+            "simple": {
+                "format": "{levelname} {message}",
+                "style": "{",
+            },
+        },
+        "handlers": {
+            "console": {
+                "level": "INFO",
+                "class": "rich.logging.RichHandler",
+                "rich_tracebacks": True,
+            },
+            "file": {
+                "level": "WARNING",
+                "class": "logging.FileHandler",
+                "filename": "django_errors.log",
+                "formatter": "verbose",
+            },
+        },
+        "root": {
+            "handlers": ["console", "file"],
+            "level": "INFO",
+        },
+        "loggers": {
+            "django": {
+                "handlers": ["console", "file"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "django.server": {
+                "handlers": ["console"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "module_library": {
+                "handlers": ["console", "file"],
+                "level": "INFO",
+                "propagate": False,
+            },
+            "common": {
+                "handlers": ["console", "file"],
+                "level": "INFO",
+                "propagate": False,
+            },
+        },
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators

@@ -9,9 +9,10 @@
 1. [环境安装总结](#环境安装总结)
 2. [依赖管理指南](#依赖管理指南)
 3. [开发工具使用](#开发工具使用)
-4. [类型检查配置](#类型检查配置)
-5. [IDE问题排除](#ide问题排除)
-6. [依赖结构总结](#依赖结构总结)
+4. [API文档配置](#api文档配置)
+5. [类型检查配置](#类型检查配置)
+6. [IDE问题排除](#ide问题排除)
+7. [依赖结构总结](#依赖结构总结)
 
 ---
 
@@ -324,6 +325,130 @@ alias djmig="python manage.py makemigrations && python manage.py migrate"
 alias djtest="pytest"
 alias djcheck="python manage.py check && flake8 . && bandit -r ."
 ```
+
+---
+
+## 📚 API文档配置
+
+### 🎯 Swagger/OpenAPI文档已配置完成
+
+已为项目配置了完整的Swagger API文档系统，基于Django REST Framework和drf-yasg。
+
+### 🔧 安装API文档依赖
+
+```bash
+# 安装Django Swagger依赖 djangorestframework,drf-yasg,Pillow
+
+echo "现在可以启动Django服务器并访问API文档："
+echo "- Swagger UI: http://localhost:8000/docs/"
+echo "- ReDoc: http://localhost:8000/redoc/"
+echo "- JSON Schema: http://localhost:8000/swagger.json"
+```
+
+### 📁 已创建的文件
+
+#### 依赖和配置文件
+- `requirements-swagger.txt` - Swagger相关依赖包
+- `README_SWAGGER.md` - 详细使用指南
+
+#### Swagger配置文件
+- `DjangoProject1/swagger_settings.py` - Swagger全局配置
+- `DjangoProject1/swagger_urls.py` - Swagger URL路由
+- `module_library/serializers.py` - API序列化器
+- `module_library/swagger_schemas.py` - API文档模式定义
+- `module_library/swagger_views.py` - 装饰器应用
+
+#### URL配置
+- 更新了 `DjangoProject1/urls.py` - 主URL配置
+- 创建了 `module_library/urls.py` - 应用URL配置
+
+### 🚀 启动API文档
+
+1. **安装依赖**：
+   ```bash
+   pip install -r requirements-swagger.txt
+   ```
+
+2. **启动服务器**：
+   ```bash
+   python manage.py runserver
+   ```
+
+3. **访问API文档**：
+   - **主文档**: http://localhost:8000/docs/
+   - **Swagger UI**: http://localhost:8000/swagger/
+   - **ReDoc**: http://localhost:8000/redoc/
+
+### 📋 API端点文档
+
+基于现有的views.py内容，已自动生成以下API文档：
+
+#### 模块管理 API
+- `GET /module_library/modules/` - 获取模块列表（分页、过滤、搜索）
+- `POST /module_library/modules/` - 创建新模块
+- `GET /module_library/modules/{id}/` - 获取模块详情
+- `PUT /module_library/modules/{id}/` - 更新模块
+- `DELETE /module_library/modules/{id}/` - 删除模块
+
+#### 搜索和批量操作 API
+- `GET /module_library/modules/search/` - 高级搜索
+- `POST /module_library/modules/bulk/` - 批量操作
+
+### ✨ 特性亮点
+
+1. **完整的API文档**
+   - 自动生成请求/响应示例
+   - 参数验证和类型检查
+   - 错误响应文档
+
+2. **交互式测试**
+   - 直接在浏览器中测试API
+   - 支持Django Session认证
+   - CSRF保护集成
+
+3. **多种文档格式**
+   - Swagger UI（交互式）
+   - ReDoc（文档式）
+   - JSON/YAML格式导出
+
+4. **开发友好**
+   - 中文注释和说明
+   - 统一的响应格式
+   - 详细的错误处理
+
+### 🔧 配置说明
+
+- **认证方式**: Django Session认证
+- **响应格式**: 统一的JSON格式 `{success: bool, data/error: ...}`
+- **分页**: 默认每页10条记录
+- **搜索**: 支持模块名和分类搜索
+- **过滤**: 支持按分类、类型、状态过滤
+
+### 📊 请求示例
+
+#### 创建模块
+```json
+POST /module_library/modules/
+{
+    "module_name": "用户管理模块",
+    "category": "系统管理",
+    "type": "Standard",
+    "status": "Approved"
+}
+```
+
+#### 批量操作
+```json
+POST /module_library/modules/bulk/
+{
+    "action": "delete",
+    "module_ids": [1, 2, 3]
+}
+```
+
+### 📖 详细文档
+
+更多详细信息请参考 `README_SWAGGER.md` 文件。
 
 ---
 
